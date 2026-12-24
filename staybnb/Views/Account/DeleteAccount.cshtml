@@ -1,0 +1,51 @@
+@model staybnb.ViewModels.DeleteAccountViewModel
+@{
+    ViewData["Title"] = "Delete account";
+}
+<div class="profile-page">
+    <h1>Delete account</h1>
+    <p class="muted">Please read the information below before continuing.</p>
+    <div class="profile-panel">
+        <h2>What happens when you delete your account?</h2>
+        <ul>
+            <li>Your account will no longer be accessible.</li>
+            <li>Your personal login and contact information will be removed.</li>
+            <li>Your name will remain on preserved messages and reviews, marked as (Deleted).</li>
+            <li>Other users involved in your bookings will receive notifications.</li>
+        </ul>
+
+        <hr />
+
+        <h3>Additional consequences</h3>
+        <p>
+            <strong>If you are a guest:</strong> 
+            Your bookings, associated payments, verification documents and wishlist items will be deleted. Affected hosts will be notified.
+        </p>
+        <p>
+            <strong>If you are a host:</strong> 
+            Your booking requests will be cancelled, your guests will be notified, and your properties and associated records will be deleted.
+        </p>
+        <p class="muted">This action is permanent and cannot be undone.</p>
+
+        <hr />
+
+        <form asp-controller="Account" asp-action="DeleteAccount" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="All"></div>
+            <div>
+                <label asp-for="CurrentPassword"></label>
+                <input asp-for="CurrentPassword" />
+                <span asp-validation-for="CurrentPassword"></span>
+            </div>
+            <div>
+                <label asp-for="Confirmation"></label>
+                <input asp-for="Confirmation" placeholder="Type DELETE" />
+                <span asp-validation-for="Confirmation"></span>
+            </div>
+            <div class="profile-actions">
+                <button type="submit" style="background-color: #b91c1c;">Permanently delete my account</button>
+                <a asp-controller="Account" asp-action="MyProfile">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

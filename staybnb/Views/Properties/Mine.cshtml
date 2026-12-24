@@ -1,0 +1,102 @@
+@model IEnumerable<staybnb.Models.HostProperty>
+@{
+    ViewData["Title"] = "My properties";
+    var properties = Model?.ToList() ?? new List<staybnb.Models.HostProperty>();
+}
+<div class="host-properties-page">
+    <div class="host-properties-heading">
+        <div>
+            <h1>My properties</h1>
+            <p class="muted">Manage and keep track of your Staybnb listings.</p>
+        </div>
+        <a class="primary button-link"
+           asp-controller="Properties"
+           asp-action="Create">
+            + Create a new listing
+        </a>
+    </div>
+    @if (TempData["Message"] != null) {
+        <div class="notice">@TempData["Message"]</div>
+    }
+    @if (properties.Any()){
+        <div class="host-property-grid">
+            @foreach (var property in properties){
+                var image = property.Images.FirstOrDefault();
+                <div class="host-property-card">
+                    <div class="host-property-image">
+                        @if (image != null){
+                            <img src="@image.ImageUrl" alt="@property.Title" />
+                        }
+                        else{
+                            <div class="host-property-no-image">
+                                No image available
+                            </div>
+                        }
+                        <span class="host-property-status @(property.IsActive ? "active" : "inactive")">
+                            @(property.IsActive ? "Active" : "Inactive")
+                        </span>
+                    </div>
+                    <div class="host-property-content">
+                        <div class="host-property-details">
+                            <h2>@property.Title</h2>
+                            <p class="host-property-location">
+                                @property.City
+                            </p>
+                            <p class="host-property-price">
+                                R @property.PricePerNight.ToString("N2")
+                                <span>/ night</span>
+                            </p>
+                        </div>
+                        <div class="host-property-actions">
+                            <a asp-controller="Properties"
+                               asp-action="Edit"
+                               asp-route-id="@property.Id"
+                               class="property-action edit-action">
+                                Edit
+                            </a>
+                            <a asp-controller="Properties"
+                               asp-action="Details"
+                               asp-route-id="@property.Id"
+                               class="property-action view-action">
+                                View
+                            </a>
+                            <form asp-controller="Properties"
+                                  asp-action="ToggleActive"
+                                  method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@property.Id" />
+
+                                <button type="submit"
+                                        class="property-action toggle-action">
+                                    @(property.IsActive ? "Deactivate" : "Activate")
+                                </button>
+                            </form>
+                            <form asp-controller="Properties"
+                                  asp-action="Delete"
+                                  method="post"
+                                  onsubmit="return confirm('Are you sure you want to delete this property?');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@property.Id" />
+                                <button type="submit"
+                                        class="property-action delete-action">
+                                    Delete
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else {
+        <div class="host-properties-empty">
+            <h2>No properties yet</h2>
+            <p class="muted">You haven't created any property listings yet.</p>
+            <a class="primary button-link"
+               asp-controller="Properties"
+               asp-action="Create">
+                Create your first listing
+            </a>
+        </div>
+    }
+</div>

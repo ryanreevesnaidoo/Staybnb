@@ -1,0 +1,94 @@
+@model staybnb.ViewModels.CreatePropertyViewModel
+@{
+    ViewData["Title"] = "Create property listing";
+    var amenities = ViewBag.AvailableAmenities as string[] ?? Array.Empty<string>();
+}
+<div class="host-properties-page">
+    <div class="host-properties-heading">
+        <h1>Create a new listing</h1>
+        <p class="muted">Add another property to your Staybnb portfolio.</p>
+    </div>
+    <div class="host-properties-card">
+        <form asp-controller="Properties" asp-action="Create" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="All"></div>
+            <div class="profile-grid">
+                <div>
+                    <label asp-for="Title"></label>
+                    <input asp-for="Title" />
+                    <span asp-validation-for="Title"></span>
+                </div>
+                <div>
+                    <label asp-for="PropertyType"></label>
+                    <select asp-for="PropertyType">
+                        <option>Apartment</option>
+                        <option>House</option>
+                        <option>Guesthouse</option>
+                        <option>Villa</option>
+                        <option>Cabin</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+                <div>
+                    <label asp-for="City"></label>
+                    <input asp-for="City" />
+                </div>
+                <div>
+                    <label asp-for="Address"></label>
+                    <input asp-for="Address" />
+                </div>
+                <div>
+                    <label asp-for="PricePerNight">Price per night (R)</label>
+                    <input asp-for="PricePerNight" type="number" step="0.01" />
+                </div>
+                <div>
+                    <label asp-for="MaxGuests">Maximum guests</label>
+                    <input asp-for="MaxGuests" type="number" min="1" max="20" />
+                </div>
+                <div>
+                    <label asp-for="SingleGuestPrice">Single guest price (R, optional)</label>
+                    <input asp-for="SingleGuestPrice" type="number" step="0.01" />
+                </div>
+                <div>
+                    <label asp-for="AdditionalGuestFee">Additional guest fee (R per guest, per night)</label>
+                    <input asp-for="AdditionalGuestFee" type="number" step="0.01" />
+                </div>
+                <div>
+                    <label asp-for="CleaningFee">Cleaning fee (R)</label>
+                    <input asp-for="CleaningFee" type="number" step="0.01" />
+                </div>
+                <div>
+                    <label asp-for="ServiceFee">Service fee (R)</label>
+                    <input asp-for="ServiceFee" type="number" step="0.01" />
+                </div>
+            </div>
+            <div>
+                <label asp-for="Description"></label>
+                <textarea asp-for="Description" rows="5"></textarea>
+            </div>
+            <div>
+                <label asp-for="CheckInProcess">Check-in instructions</label>
+                <textarea asp-for="CheckInProcess" rows="3"></textarea>
+            </div>
+            <h3>Amenities</h3>
+            <div class="amenities-grid">
+                @foreach (var amenity in amenities) {
+                    <label><input type="checkbox" name="SelectedAmenities" value="@amenity" /> @amenity</label>
+                }
+            </div>
+            <div>
+                <label asp-for="ImageFiles">Upload property images</label>
+                <input asp-for="ImageFiles" type="file" accept=".jpg,.jpeg,.png,.webp" multiple />
+            </div>
+            <div>
+                <label>Image URLs (optional, one per field)</label>
+                <input name="ImageUrls" type="url" placeholder="https://example.com/image.jpg" />
+                <input name="ImageUrls" type="url" placeholder="Another image URL" />
+            </div>
+            <div class="profile-actions">
+                <button type="submit">Create listing</button>
+                <a asp-action="Mine">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

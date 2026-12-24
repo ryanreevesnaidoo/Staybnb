@@ -1,0 +1,87 @@
+﻿@model IEnumerable<GuestDocument>
+@{
+    ViewData["Title"] = "Documents";
+}
+<div class="requests-page">
+    <h1>Guest documents</h1>
+    <p class="muted">
+        Review and verify guest check-in documents.
+    </p>
+    <div class="requests-panel">
+        <h2>Submitted documents</h2>
+        <div class="requests-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Property</th>
+                        <th>Guest</th>
+                        <th>Document</th>
+                        <th>Uploaded</th>
+                        <th>Status</th>
+                        <th>Review</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var d in Model) {
+                        <tr>
+                            <td>
+                                <strong>@d.Booking?.Property?.Title</strong>
+                            </td>
+                            <td>@d.Booking?.Guest?.Email</td>
+                            <td>
+                                <a class="document-link"
+                                   href="@d.DocumentUrl"
+                                   target="_blank"
+                                   rel="noopener">
+                                    Open document ↗
+                                </a>
+                            </td>
+                            <td>
+                                @d.UploadedAt.ToLocalTime().ToString("dd MMM yyyy")
+                            </td>
+                            <td>
+                                <span class="request-status @d.Status.ToLower()">
+                                    @d.Status
+                                </span>
+                            </td>
+                            <td>
+                                @if (d.Status == "Pending"){
+                                    <form asp-action="VerifyDocument"
+                                          method="post"
+                                          class="request-actions">
+                                        <input type="hidden"
+                                               name="id"
+                                               value="@d.Id" />
+                                        <button class="approve-button"
+                                                name="decision"
+                                                value="Verified">
+                                            Verify
+                                        </button>
+                                        <button class="reject-button"
+                                                name="decision"
+                                                value="Rejected">
+                                            Reject
+                                        </button>
+                                    </form>
+                                }
+                                else {
+                                    <span class="muted">Reviewed</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            @if (!Model.Any()) {
+                <div class="documents-empty">
+                    <div class="documents-icon">📄</div>
+                    <h3>No guest documents yet</h3>
+                    <p>
+                        Guest check-in documents will appear here
+                        once they have been submitted.
+                    </p>
+                </div>
+            }
+        </div>
+    </div>
+</div>

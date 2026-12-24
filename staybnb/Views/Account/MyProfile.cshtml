@@ -1,0 +1,96 @@
+@model staybnb.ViewModels.ProfileViewModel
+@{
+    ViewData["Title"] = "My profile";
+}
+<div class="profile-page">
+    <div class="profile-heading">
+        <div>
+            <h1>My profile</h1>
+            <p class="muted">View and manage your personal information.</p>
+        </div>
+    </div>
+    @if (TempData["Success"] != null) {
+        <div class="notice">@TempData["Success"]</div>
+    }
+    <div class="profile-panel">
+        <!-- Header for the profile -->
+        <div class="profile-header">
+            <div class="profile-avatar">
+                @Model.FirstName.FirstOrDefault()@Model.LastName.FirstOrDefault()
+            </div>
+            <div class="profile-header-info">
+                <h2>@Model.FirstName @Model.LastName</h2>
+                <span class="profile-role">@Model.Role</span>
+            </div>
+        </div>
+
+        <hr />
+
+        <!-- User's information/details' -->
+        <div class="profile-section-heading">
+            <h2>Personal information</h2>
+            <p class="muted">Update your account details below.</p>
+        </div>
+        <form asp-controller="Account"
+              asp-action="MyProfile"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="All" class="text-danger"></div>
+
+            <div class="profile-grid">
+
+                <div class="profile-field">
+                    <label asp-for="FirstName"></label>
+                    <input asp-for="FirstName" />
+                    <span asp-validation-for="FirstName" class="text-danger"></span>
+                </div>
+                <div class="profile-field">
+                    <label asp-for="LastName"></label>
+                    <input asp-for="LastName" />
+                    <span asp-validation-for="LastName" class="text-danger"></span>
+                </div>
+                <div class="profile-field">
+                    <label>Email address</label>
+                    <input value="@Model.Email" readonly />
+                </div>
+                <div class="profile-field">
+                    <label>Account role</label>
+                    <input value="@Model.Role" readonly />
+                </div>
+                <div class="profile-field">
+                    <label>Member since</label>
+                    <input value="@Model.CreatedAt.ToString("dd MMMM yyyy")" readonly />
+                </div>
+            </div>
+            <div class="profile-form-actions">
+                <button type="submit" class="profile-save-btn">
+                    Save changes
+                </button>
+            </div>
+        </form>
+
+        <hr />
+
+        <!-- Account actions -->
+        <div class="profile-bottom-actions">
+            <div>
+                <h2>Account settings</h2>
+                <p class="muted">Manage your password or account.</p>
+            </div>
+            <div class="profile-button-group">
+                <a asp-controller="Account"
+                   asp-action="ChangePassword"
+                   class="profile-password-btn">
+                    Change password
+                </a>
+                <a asp-controller="Account"
+                   asp-action="DeleteAccount"
+                   class="profile-delete-btn">
+                    Delete account
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

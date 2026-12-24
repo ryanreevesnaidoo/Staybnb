@@ -1,0 +1,41 @@
+﻿@{
+    ViewData["Title"] = "Admin dashboard";
+}
+<div class="admin-dashboard">
+    <h1>Admin dashboard</h1>
+    <p class="muted">Manage the Staybnb marketplace.</p>
+    <div class="admin-stats">
+        <div class="admin-stat-card">
+            <span>Pending applications</span>
+            <strong>@ViewBag.PendingApplications</strong>
+            <small>Awaiting approval</small>
+        </div>
+        <div class="admin-stat-card">
+            <span>Registered users</span>
+            <strong>@ViewBag.Users</strong>
+            <small>All registered accounts</small>
+        </div>
+        <div class="admin-stat-card">
+            <span>Bookings</span>
+            <strong>@ViewBag.Bookings</strong>
+            <small>Total property bookings</small>
+        </div>
+    </div>
+    <h2>Quick actions</h2>
+    <div class="admin-actions">
+        <a asp-action="Applications" class="admin-action-card">
+            <strong>Host applications</strong>
+            <span>Review host applications →</span>
+        </a>
+        <a asp-action="Audit" class="admin-action-card">
+            <strong>Activity log</strong>
+            <span>View system activity →</span>
+        </a>
+        @if (User.IsInRole("SuperAdmin")) {
+            <a asp-action="Users" class="admin-action-card">
+                <strong>Users and roles</strong>
+                <span>Manage users and roles →</span>
+            </a>
+        }
+    </div>
+</div>

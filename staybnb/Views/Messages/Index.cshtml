@@ -1,0 +1,121 @@
+﻿@model IEnumerable<Message>
+@{
+    ViewData["Title"] = "Messages";
+    var currentUserId = ViewBag.CurrentUserId as string;
+    var selectedId = ViewBag.SelectedRecipientId as string;
+    var recipients = (IEnumerable<ApplicationUser>)ViewBag.Recipients;
+    var selectedUser = recipients.FirstOrDefault(u => u.Id == selectedId);
+    var conversation = Model.Where(m =>
+        (m.SenderId == currentUserId && m.RecipientId == selectedId) ||
+        (m.SenderId == selectedId && m.RecipientId == currentUserId))
+        .OrderBy(m => m.SentAt);
+}
+<div class="chat-page">
+    <h1>Messages</h1>
+    <p class="muted">Connect with hosts and guests.</p>
+    <div class="chat-container">
+        <aside class="chat-sidebar">
+            <div class="chat-sidebar-heading">
+                <h2>Chats</h2>
+            </div>
+            <div class="chat-contacts">
+                @foreach (var person in recipients) {
+                    var lastMessage = Model.Where(m =>
+                        m.SenderId == person.Id ||
+                        m.RecipientId == person.Id)
+                        .OrderByDescending(m => m.SentAt)
+                        .FirstOrDefault();
+                    <a asp-action="Index"
+                       asp-route-recipientId="@person.Id"
+                       class="chat-contact @(selectedId == person.Id ? "active" : "")">
+                        <div class="chat-avatar">
+                            @(string.IsNullOrEmpty(person.FirstName)
+                                ? "U" : person.FirstName.Substring(0, 1).ToUpper())
+                        </div>
+                        <div class="chat-contact-info">
+                            <strong>
+                                @person.FirstName @person.LastName
+                            </strong>
+                            <small>
+                                @(lastMessage?.Body ?? "Start a conversation")
+                            </small>
+                        </div>
+                    </a>
+                }
+            </div>
+        </aside>
+        <section class="chat-main">
+            @if (selectedUser != null) {
+                <div class="chat-header">
+                    <div class="chat-avatar">
+                        @(string.IsNullOrEmpty(selectedUser.FirstName)
+                            ? "U" : selectedUser.FirstName.Substring(0, 1).ToUpper())
+                    </div>
+                    <div>
+                        <strong>
+                            @selectedUser.FirstName @selectedUser.LastName
+                        </strong>
+                        <small>@selectedUser.Email</small>
+                    </div>
+                </div>
+                <div class="chat-history" id="chatHistory">
+                    @foreach (var m in conversation) {
+                        var sent = m.SenderId == currentUserId;
+                        <div class="chat-message @(sent ? "sent" : "received")">
+                            <div class="chat-bubble">
+                                <p>@m.Body</p>
+                                <div class="chat-time">
+                                    @m.SentAt.ToLocalTime().ToString("dd MMM HH:mm")
+                                    @if (sent) {
+                                        <span>@(m.IsRead ? "✓✓" : "✓")</span>
+                                    }
+                                </div>
+                                @if (!sent && !m.IsRead) {
+                                    <form asp-action="MarkRead" method="post">
+                                        <input type="hidden" name="id" value="@m.Id" />
+                                        <button class="chat-read-button">
+                                            Mark as read
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    }
+                    @if (!conversation.Any()) {
+                        <div class="chat-empty">
+                            <p>No messages yet. Start a conversation!</p>
+                        </div>
+                    }
+                </div>
+                <form asp-action="Send"
+                      method="post"
+                      class="chat-compose">
+                    <input type="hidden"
+                           name="recipientId"
+                           value="@selectedId" />
+                    <textarea name="body"
+                              placeholder="Type a message..."
+                              rows="1"
+                              maxlength="3000"
+                              required></textarea>
+                    <button type="submit" class="chat-send">
+                        Send ➤
+                    </button>
+                </form>
+            }
+            else {
+                <div class="chat-empty">
+                    <div class="chat-empty-icon">💬</div>
+                    <h2>Your messages</h2>
+                    <p>Select a person to start a conversation.</p>
+                </div>
+            }
+        </section>
+    </div>
+</div>
+<script>
+    const chatHistory = document.getElementById("chatHistory");
+    if (chatHistory) {
+        chatHistory.scrollTop = chatHistory.scrollHeight;
+    }
+</script>

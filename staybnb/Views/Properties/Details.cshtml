@@ -1,0 +1,211 @@
+@model staybnb.Models.HostProperty
+@{
+    ViewData["Title"] = Model.Title;
+    var unavailableJson = ViewBag.UnavailableRanges as string ?? "[]";
+    var today = DateTime.Today.ToString("yyyy-MM-dd");
+}
+<div class="property-details-page">
+    <div class="property-details-top">
+        @if (User.IsInRole("Host")){
+            <a asp-controller="Properties" asp-action="Mine" class="back-link">
+                ← Back to My Properties
+            </a>
+        }
+        else{
+            <a href="javascript:history.back()" class="back-link">
+                ← Back
+            </a>
+        }
+    </div>
+    <div class="property-view-grid">
+        <!-- Left column of the page -->
+        <div class="property-view-left">
+            <div class="property-main-image">
+                @if (Model.Images.Any()){
+                    <img src="@Model.Images.First().ImageUrl" alt="@Model.Title" />
+                }
+                else{
+                    <div class="image-placeholder">
+                        No property image available
+                    </div>
+                }
+            </div>
+            <div class="property-quick-details">
+                <h1>@Model.Title</h1>
+                <p class="property-location">
+                    @Model.City · @Model.Address
+                </p>
+                <div class="property-detail-items">
+                    <div>
+                        <span>Price per night</span>
+                        <strong>R @Model.PricePerNight.ToString("N2")</strong>
+                    </div>
+                    <div>
+                        <span>Property type</span>
+                        <strong>@Model.PropertyType</strong>
+                    </div>
+                    <div>
+                        <span>Maximum guests</span>
+                        <strong>@Model.MaxGuests guests</strong>
+                    </div>
+                    <div>
+                        <span>Hosted by</span>
+                        <strong>@Model.Host?.FirstName @Model.Host?.LastName</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Right column of the page -->
+        <div class="property-view-right">
+            <section class="property-view-section">
+                <h2>Check-in instructions</h2>
+                @if (!string.IsNullOrWhiteSpace(Model.CheckInProcess)){
+                    <p>@Model.CheckInProcess</p>
+                }
+                else{
+                    <p class="muted">No check-in instructions have been provided.</p>
+                }
+            </section>
+            <section class="property-view-section">
+                <h2>Amenities</h2>
+                @if (Model.Amenities.Any()){
+                    <div class="property-view-amenities">
+                        @foreach (var amenity in Model.Amenities){
+                            <div class="property-view-amenity">
+                                <span> ✓ </span>
+                                @amenity.Name
+                            </div>
+                        }
+                    </div>
+                }
+                else {
+                    <p class="muted">No amenities have been listed.</p>
+                }
+            </section>
+            <section class="property-view-section">
+                <h2>Availability</h2>
+                <div id="availabilityCalendar"
+                     class="availability-calendar"
+                     data-unavailable='@Html.Raw(unavailableJson)'
+                     data-selectable="@(User.IsInRole("Guest") ? "true" : "false")"
+                     data-today="@today">
+                </div>
+                @if (User.IsInRole("Guest")){
+                    <p class="muted">
+                        Select an available date for check-in, then select your check-out date.
+                    </p>
+                }
+                else{
+                    <p class="muted">
+                        Dates with a marked background are unavailable.
+                    </p>
+                }
+            </section>
+        </div>
+    </div>
+    <!-- Description of the property -->
+    <section class="property-about-section">
+        <h2>About this place</h2>
+        <p>@Model.Description</p>
+    </section>
+    <!-- Booking section -->
+    @if (User.IsInRole("Guest")) {
+        <section class="guest-booking-section">
+            <div class="guest-booking-heading">
+                <div>
+                    <h2>Book this property</h2>
+                    <p>Select your dates and the number of guests to see your estimated price.</p>
+                </div>
+                <div class="booking-nightly-price">
+                    <strong>R @Model.PricePerNight.ToString("N2")</strong>
+                    <span>per night</span>
+                </div>
+            </div>
+            <form asp-controller="Bookings"
+                  asp-action="Create"
+                  method="post"
+                  class="guest-booking-form"
+                  id="guestBookingForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="propertyId" value="@Model.Id" />
+                <div class="guest-booking-fields">
+                    <div class="booking-field">
+                        <label for="checkInDate">Check-in</label>
+                        <input type="date"
+                               id="checkInDate"
+                               name="checkIn"
+                               min="@today"
+                               required />
+                    </div>
+                    <div class="booking-field">
+                        <label for="checkOutDate">Check-out</label>
+                        <input type="date"
+                               id="checkOutDate"
+                               name="checkOut"
+                               min="@today"
+                               required />
+                    </div>
+                    <div class="booking-field">
+                        <label for="travelers">Number of guests</label>
+                        <select id="travelers" name="travelers" required>
+                            @for (var i = 1; i <= Model.MaxGuests; i++) {
+                                <option value="@i">@i @(i == 1 ? "guest" : "guests")</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <p id="bookingDateMessage" class="booking-date-message">
+                    Choose your check-in and check-out dates.
+                </p>
+                <div class                      ="booking-price-estimate"
+                     id                         ="bookingPriceEstimate"
+                     data-price-per-night       ="@Model.PricePerNight.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                     data-single-guest-price    ="@(Model.SingleGuestPrice?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "")"
+                     data-additional-guest-fee  ="@Model.AdditionalGuestFee.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                     data-cleaning-fee          ="@Model.CleaningFee.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                     data-service-fee           ="@Model.ServiceFee.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                    <h3>Price estimate</h3>
+                    <div class="booking-price-row">
+                        <span>Accommodation</span>
+                        <strong id="accommodationEstimate">R 0.00</strong>
+                    </div>
+                    <div class="booking-price-row">
+                        <span>Additional guest charges</span>
+                        <strong id="additionalGuestEstimate">R 0.00</strong>
+                    </div>
+                    <div class="booking-price-row">
+                        <span>Cleaning fee</span>
+                        <strong id="cleaningFeeEstimate">R 0.00</strong>
+                    </div>
+                    <div class="booking-price-row">
+                        <span>Service fee</span>
+                        <strong id="serviceFeeEstimate">R 0.00</strong>
+                    </div>
+                    <div class="booking-price-total">
+                        <span>Estimated total</span>
+                        <strong id="totalPriceEstimate">R 0.00</strong>
+                    </div>
+                    <p class="muted" id="bookingNightCount">
+                        Select your dates to calculate the price.
+                    </p>
+                </div>
+                <button type="submit" class="btn-primary guest-booking-submit">
+                    Request Booking
+                </button>
+            </form>
+        </section>
+    }
+    else if (!User.Identity?.IsAuthenticated ?? true){
+        <section class="guest-booking-section">
+            <h2>Interested in booking this property?</h2>
+            <p>Please log in with your guest account to select dates and request a booking.</p>
+            <a asp-controller="Account" asp-action="Login" class="btn-primary">
+                Log in to book
+            </a>
+        </section>
+    }
+</div>
+@section Scripts {
+    <script src="~/js/availability-calendar.js"
+            asp-append-version="true"></script>
+}

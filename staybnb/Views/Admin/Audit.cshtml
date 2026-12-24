@@ -1,0 +1,55 @@
+﻿@model IEnumerable<ActivityLog>
+@{
+    //Auditing page
+    ViewData["Title"] = "System audit";
+}
+<div class="audit-page">
+    <div class="audit-heading">
+        <h1>System activity log</h1>
+        <p class="muted">
+            Recent security and marketplace events.
+        </p>
+    </div>
+    <div class="audit-panel">
+        <h2>Recorded activity</h2>
+        <div class="audit-table-wrap">
+            <table class="audit-table">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>User ID</th>
+                        <th>Action</th>
+                        <th>Details</th>
+                        <th>IP</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model) {
+                        <tr>
+                            <td class="audit-time">
+                                @a.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")
+                            </td>
+                            <td class="audit-user">
+                                @a.UserId
+                            </td>
+                            <td>
+                                <span class="audit-action @(a.Action == "Login" ? "audit-login" : a.Action == "Logout" ? "audit-logout" : "audit-other")">
+                                    @a.Action
+                                </span>
+                            </td>
+                            <td>@a.Details</td>
+                            <td>@a.IpAddress</td>
+                        </tr>
+                    }
+                    @if (!Model.Any()) {
+                        <tr>
+                            <td colspan="5" class="audit-empty">
+                                No system activity recorded yet.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

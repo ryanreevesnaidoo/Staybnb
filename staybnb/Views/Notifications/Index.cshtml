@@ -1,0 +1,79 @@
+﻿@model IEnumerable<Notification>
+@{
+    ViewData["Title"] = "Notifications";
+    // Finding the selected notification
+    var selected = Model.FirstOrDefault(n => n.Id == (ViewBag.SelectedId as int?));
+    var unread = Model.Count(n => !n.IsRead);
+}
+<div class="notification-page">
+    <section class="notification-main">
+        <div class="page-heading">
+            <div>
+                <h1>Notifications</h1>
+            </div>
+            <span class="muted">@unread unread</span>
+        </div>
+        <div class="notification-toolbar">
+            <div class="count-pills">
+                <span>All <b>@Model.Count()</b></span>
+                <span class="pink">Unread <b>@unread</b></span>
+                <span class="green">Read <b>@Model.Count(n => n.IsRead)</b></span>
+            </div>
+            <form asp-action="MarkAllRead" method="post">
+                <button class="secondary">✓ Mark all read</button>
+            </form>
+        </div>
+        <div class="notification-layout">
+            <div class="notification-list">
+                @foreach (var n in Model) {
+                    <a class="notification-row @(selected?.Id == n.Id ? "selected" : "")"
+                       asp-action="Index"
+                       asp-route-selectedId="@n.Id">
+                        <span class="notification-icon">#</span>
+                        <span class="notification-copy">
+                            <strong>@n.Title</strong>
+                            <small>
+                                @n.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")
+                            </small>
+                            <span>@n.Body</span>
+                        </span>
+                        <span class="read-label">
+                            @(n.IsRead ? "READ" : "NEW")
+                        </span>
+                    </a>
+                }
+            </div>
+            <div class="notification-detail">
+                @if (selected != null) {
+                    <div class="detail-top">
+                        <span class="notification-icon large">#</span>
+                        <div>
+                            <h2>@selected.Title</h2>
+                            <p class="muted">
+                                @selected.CreatedAt.ToLocalTime().ToString("dd MMM yyyy 'at' HH:mm")
+                            </p>
+                        </div>
+                    </div>
+                    <p class="detail-body">@selected.Body</p>
+                    @if (!string.IsNullOrWhiteSpace(selected.LinkUrl)) {
+                        <a class="property-link" href="@selected.LinkUrl">
+                            Open related page →
+                        </a>
+                    }
+                    @if (!selected.IsRead) {
+                        <form asp-action="MarkRead" method="post">
+                            <input type="hidden" name="id" value="@selected.Id" />
+                            <button class="primary">Mark as read</button>
+                        </form>
+                    }
+                }
+                else {
+                    <div class="empty-state">
+                        <div class="notification-icon large">#</div>
+                        <h2>Select a notification</h2>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+</div>

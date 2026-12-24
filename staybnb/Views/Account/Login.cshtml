@@ -1,0 +1,47 @@
+﻿@model LoginViewModel
+@{
+    ViewData["Title"] = "Log in";
+}
+<div class="auth-card">
+
+    <div class="auth-icon">
+        <svg width="30" height="30" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor"
+             stroke-width="2">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
+        </svg>
+    </div>
+
+    <h1>Welcome back</h1>
+    <p class="muted">Log in to continue to Staybnb.</p>
+    <form asp-action="Login" method="post">
+
+        <input type="hidden" name="returnUrl"
+               value="@ViewBag.ReturnUrl" />
+
+        <div asp-validation-summary="All"
+             class="validation"></div>
+
+        <label asp-for="Email"></label>
+        <input asp-for="Email"
+               placeholder="Enter your email" />
+        <span asp-validation-for="Email"></span>
+
+        <label asp-for="Password"></label>
+        <input asp-for="Password"
+               placeholder="Enter your password" />
+        <span asp-validation-for="Password"></span>
+
+        <button type="submit" class="primary full">
+            Log in
+        </button>
+
+    </form>
+    <div class="auth-footer">
+        <p>
+            New to Staybnb?
+            <a asp-action="Register">Create an account</a>
+        </p>
+    </div>
+</div>

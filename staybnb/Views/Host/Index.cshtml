@@ -1,0 +1,75 @@
+﻿@{
+    ViewData["Title"] = "Host dashboard";
+}
+<div class="host-dashboard">
+    <div class="host-heading">
+        <h1>Host dashboard</h1>
+        <p class="muted">
+            Manage your properties, bookings and guest experiences.
+        </p>
+    </div>
+    <div class="host-stats">
+        <div class="host-stat-card">
+            <span>Properties</span>
+            <strong>@ViewBag.Properties</strong>
+            <small>Listed properties</small>
+        </div>
+        <div class="host-stat-card">
+            <span>Pending requests</span>
+            <strong>@ViewBag.PendingBookings</strong>
+            <small>Awaiting your response</small>
+        </div>
+        <div class="host-stat-card">
+            <span>Total bookings</span>
+            <strong>@ViewBag.Bookings</strong>
+            <small>All property bookings</small>
+        </div>
+    </div>
+    <h2>Quick actions</h2>
+    <div class="host-actions">
+        <a asp-controller="Properties" asp-action="Mine">
+            <strong>Manage properties</strong>
+            <span>View and manage your listings →</span>
+        </a>
+        <a asp-controller="Bookings" asp-action="HostRequests">
+            <strong>Booking requests</strong>
+            <span>Review guest bookings →</span>
+        </a>
+        <a asp-action="Documents">
+            <strong>Verify guest documents</strong>
+            <span>Review check-in documents →</span>
+        </a>
+    </div>
+    <div class="host-checkin-card">
+        <h2>Set check-in instructions</h2>
+        <p class="muted">
+            Manage your property rules and guest document requirements.
+        </p>
+        <form asp-action="SaveCheckIn" method="post">
+            <div class="host-checkin-fields">
+                <div>
+                    <label for="propertyId">Property ID</label>
+                    <input id="propertyId"
+                           name="propertyId"
+                           type="number"
+                           min="1"
+                           placeholder="Enter property ID"
+                           required />
+                </div>
+                <div>
+                    <label for="checkInProcess">Check-in instructions</label>
+
+                    <input id="checkInProcess"
+                           name="checkInProcess"
+                           placeholder="Enter rules and required documents"
+                           required />
+                </div>
+            </div>
+            <div class="host-checkin-footer">
+                <button class="primary">
+                    Save instructions
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

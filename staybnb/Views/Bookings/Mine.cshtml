@@ -1,0 +1,65 @@
+@model IEnumerable<staybnb.Models.Booking>
+@{
+    ViewData["Title"] = "My trips";
+}
+<div class="trips-page">
+    <h1>My trips</h1>
+    <p class="muted">View and manage your accommodation bookings.</p>
+    <div class="trips-card">
+        <h2>Your bookings</h2>
+        <div class="table-wrap">
+            <table class="trips-table">
+                <thead>
+                    <tr>
+                        <th>Property</th>
+                        <th>Dates</th>
+                        <th>Travelers</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Check-in document</th>
+                        <th>Cancellation</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var b in Model){
+                    <tr>
+                        <td><strong>@b.Property?.Title</strong></td>
+                        <td>@b.CheckInDate.ToString("dd MMM yyyy") – @b.CheckOutDate.ToString("dd MMM yyyy")</td>
+                        <td>@b.Travelers</td>
+                        <td><strong>R @b.TotalPrice.ToString("N2")</strong></td>
+                        <td><span class="booking-status @b.Status.ToLower().Replace(" ", "-")">@b.Status</span></td>
+                        <td>
+                            @if (b.Status == "Approved"){
+                                <form asp-action="UploadDocument" method="post" class="document-form">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="bookingId" value="@b.Id" />
+                                    <input name="documentUrl" type="url" placeholder="Secure ID/passport URL" required />
+                                    <button type="submit" class="primary">Submit</button>
+                                </form>
+                            }
+                            else if (b.GuestDocumentVerified) { 
+                                <span class="booking-status approved">Verified</span> 
+                            }
+                        </td>
+                        <td>
+                            @if (b.Status == "Pending" || b.Status == "Approved") {
+                                <form asp-action="RequestCancellation" method="post" onsubmit="return confirm('Request cancellation of this booking?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@b.Id" />
+                                    <button type="submit" class="reject-button">Cancel booking</button>
+                                </form>
+                            }
+                            else if (b.Status == "Cancellation Pending") { 
+                                <span class="muted">Awaiting host</span> 
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        @if (!Model.Any()) {
+            <p class="muted">You have not made any bookings yet.</p> 
+        }
+    </div>
+</div>

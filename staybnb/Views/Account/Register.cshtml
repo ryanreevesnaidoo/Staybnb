@@ -1,0 +1,41 @@
+﻿@model RegisterViewModel
+@{
+    ViewData["Title"] = "Create account";
+}
+<div class="auth-card register-card">
+    <h1>Join Staybnb</h1>
+    <p class="muted">
+        Create an account to discover your next stay.
+    </p>
+    <form asp-action="Register" method="post">
+        <div asp-validation-summary="All"
+             class="validation"></div>
+        <div class="name-row">
+            <div>
+                <label asp-for="FirstName"></label>
+                <input asp-for="FirstName" placeholder="First name" />
+                <span asp-validation-for="FirstName"></span>
+            </div>
+            <div>
+                <label asp-for="LastName"></label>
+                <input asp-for="LastName" placeholder="Last name" />
+                <span asp-validation-for="LastName"></span>
+            </div>
+        </div>
+        <label asp-for="Email"></label>
+        <input asp-for="Email" placeholder="Enter your email" />
+        <span asp-validation-for="Email"></span>
+        <label asp-for="Password"></label>
+        <input asp-for="Password" placeholder="Create a password" />
+        <span asp-validation-for="Password"></span>
+        <label asp-for="ConfirmPassword"></label>
+        <input asp-for="ConfirmPassword" placeholder="Confirm your password" />
+        <span asp-validation-for="ConfirmPassword"></span>
+        <button type="submit" class="primary full"> Create account </button>
+    </form>
+    <div class="auth-footer">
+        <p> Already a member? 
+            <a asp-action="Login">Log in</a>
+        </p>
+    </div>
+</div>

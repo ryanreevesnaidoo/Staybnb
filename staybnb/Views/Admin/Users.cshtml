@@ -1,0 +1,47 @@
+﻿@model IEnumerable<ApplicationUser>
+@{
+    ViewData["Title"] = "User management";
+}
+<div class="users-page">
+    <h1>User management</h1>
+    <p class="muted">
+        SuperAdmin-only role promotion. Promote only appropriate Guest accounts.
+    </p>
+    <div class="users-panel">
+        <h2>Registered users</h2>
+        <div class="users-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Created</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var u in Model) {
+                        <tr>
+                            <td>
+                                <strong>@u.FirstName @u.LastName</strong>
+                            </td>
+                            <td>@u.Email</td>
+
+                            <td>
+                                @u.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")
+                            </td>
+                            <td>
+                                <form asp-action="Promote" method="post">
+                                    <input type="hidden" name="userId" value="@u.Id" />
+                                    <button class="secondary">
+                                        Promote to Admin
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

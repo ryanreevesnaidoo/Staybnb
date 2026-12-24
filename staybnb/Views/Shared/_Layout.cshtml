@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>@ViewData["Title"] - Staybnb</title>
+        <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    </head>
+    <body>
+        <header class="topbar">
+            <a class="brand" asp-controller="Home" asp-action="Index">staybnb</a>
+            <nav>
+                <a asp-controller="Home" asp-action="Index">Explore</a>
+                @if (User.Identity?.IsAuthenticated == true){
+                    <a asp-controller="Account" asp-action="MyProfile">
+                        My Profile
+                    </a>
+                    <a asp-controller="Notifications" asp-action="Index">
+                        Notifications
+                    </a>
+                    <a asp-controller="Messages" asp-action="Index">
+                        Messages
+                    </a>
+                    @*If the user is a guest account*@
+                    @if (User.IsInRole("Guest")){
+                        <a asp-controller="HostApplications" asp-action="Apply">
+                            Become a host
+                        </a>
+                        <a asp-controller="Bookings" asp-action="Mine">
+                            My trips
+                        </a>
+                    }
+                    @*If the user is a host account*@
+                    @if (User.IsInRole("Host")){
+                        <a asp-controller="Host" asp-action="Index">
+                            Host dashboard
+                        </a>
+                    }
+                    @*If the user is the super admin / admin account*@
+                    @if (User.IsInRole("Admin") || User.IsInRole("SuperAdmin")){
+                        <a asp-controller="Admin" asp-action="Index">
+                            Admin
+                        </a>
+                    }
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="inline">
+                        @Html.AntiForgeryToken()
+                        <button class="nav-button">Logout</button>
+                    </form>
+                }
+                else{
+                    <a asp-controller="Account" asp-action="Login">
+                        Log in
+                    </a>
+                    <a class="pill" asp-controller="Account" asp-action="Register">
+                        Sign up
+                    </a>
+                }
+            </nav>
+        </header>
+        <main class="container">
+            @if (TempData["Message"] != null) {
+                <div class="notice">
+                    @TempData["Message"]
+                </div>
+            }
+            @RenderBody()
+        </main>
+        <footer>
+            Staybnb - Copyright
+        </footer>
+        @await RenderSectionAsync("Scripts", required: false)
+    </body>
+</html>

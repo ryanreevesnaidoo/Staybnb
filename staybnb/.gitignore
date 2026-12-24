@@ -1,0 +1,24 @@
+# Build output
+bin/
+obj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Development settings
+appsettings.Development.json
+
+# Local database files
+*.mdf
+*.ldf
+
+# Logs
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+wwwroot/uploads/

@@ -1,0 +1,42 @@
+﻿@model IEnumerable<HostProperty>
+@{
+    ViewData["Title"] = "Home";
+}
+<section class="hero">
+    <h1>Find a place to stay</h1>
+    <form method="get" class="searchbar">
+        <input name="city" value="@ViewBag.City" placeholder="Search city" />
+        <select name="type">
+            <option value="">Any property type</option>
+            <option>Apartment</option>
+            <option>Cabin</option>
+            <option>Guesthouse</option>
+            <option>House</option>
+        </select>
+        <button class="primary">Search</button>
+    </form>
+</section>
+<h2>Places to explore</h2>
+<div class="cards">
+    @foreach (var property in Model){
+        <article class="property-card">
+            <a asp-controller="Properties" asp-action="Details" asp-route-id="@property.Id" class="image-wrap">
+            @if (property.Images.Any()){
+                <img src="@property.Images.First().ImageUrl" alt="@property.Title" />
+            }
+            else{
+                <div class="image-placeholder">Staybnb</div>
+            }
+            </a>
+            <div class="card-line">
+                <h3><a asp-controller="Properties" asp-action="Details" asp-route-id="@property.Id">@property.Title</a></h3>
+                <span>New</span>
+            </div>
+            <p class="muted">@property.City · @property.PropertyType</p>
+            <p><strong>R @property.PricePerNight.ToString("N2")</strong> Per night</p>
+        </article>
+    }   
+</div>
+@if (!Model.Any()){
+    <p>No active properties match your search yet. Try another city or check back soon.</p>
+}
