@@ -1,15 +1,18 @@
 STAYBNB - ACADEMIC PROJECT
 
-
 Staybnb is a web-based accommodation booking system developed using ASP.NET Core MVC. The platform allows:
+
 	-> Guest users to browse available accommodation properties, view property details, check availability and submit booking requests.
+
 	-> Guests can register as hosts, apply to become hosts, create and manage property listings, respond to booking requests and manage their guests.
+
 	-> The system also includes an administrator role responsible for managing users, reviewing host applications and monitoring platform activities.
+
 The project demonstrates the use of web development technologies, database management, authentication, authorisation and CRUD (Create, Read, Update and Delete) operations.
 
 
-
 TECHNOLOGIES USED IN THIS PROJECT:
+	
 	Backend development:
 		* C#						(Programming language used for application logic)
 		* ASP.NET Core MVC			(Web development framework)
@@ -24,12 +27,15 @@ TECHNOLOGIES USED IN THIS PROJECT:
 
 
 DEVELOPMENT TOOLS:
+
 	-> Microsoft Visual Studio 2022
 	-> Git and GitHub
 
 
 DATABASE DESCRIPTION:
+	
 	StayBnb uses Microsoft SQL Server LocalDB as its database management system.
+	
 	-> Database name: staybnbDb
 	The database connection is configured in the appsettings.json file using:
 		"ConnectionStrings": {
@@ -37,6 +43,7 @@ DATABASE DESCRIPTION:
 		}
 
 DATABASE ENTITIES: 
+	
 	ApplicationUsers	-> Stores user account information, including names, email addresses and account details.
 	HostProperties		-> Stores accommodation property information, including descriptions, prices, addresses and availability settings.
 	Bookings			-> Stores guest booking requests, dates, number of travellers, pricing and booking statuses.
@@ -56,6 +63,7 @@ DATABASE ENTITIES:
 USER ROLES:
 	
 	GUEST
+	
 		-> Register and log in.
 		-> Browse available accommodation.
 		-> View property details, images and amenities.
@@ -69,7 +77,9 @@ USER ROLES:
 		-> Send and receive messages.
 		-> Submit property reviews.
 		-> Manage their profiles.
+	
 	HOST
+	
 		-> Create and manage multiple property listings.
 		-> Upload property images.
 		-> Add property amenities.
@@ -81,7 +91,9 @@ USER ROLES:
 		-> Communicate with guests.
 		-> View and download booking invoices.
 		-> Manage their profiles and notifications.
+	
 	SUPER ADMIN/ADMIN 
+	
 		-> Access the administration dashboard.
 		-> Manage user accounts.
 		-> Review and approve or reject host applications.
@@ -91,7 +103,9 @@ USER ROLES:
 
 
 HOW TO RUN THE PROJECT
+
 Before running the project, make sure the following software is installed:
+	
 	1. Microsoft Visual Studio 2022.
 	2. A compatible .NET SDK matching the project's target framework.
 	3. ASP.NET and web development workload in Visual Studio.
@@ -149,9 +163,8 @@ Before running the project, make sure the following software is installed:
 		Press F5 or click the green Start button in Visual Studio.
 		The application will start using the configured development launch profile and open in your default browser.
 		You can now register a new account or log in to explore the system.
-
-=========================================================================================================================================
+		
 DEFAULT LOGIN DETAILS FOR THE SUPER ADMIN / ADMIN USER ACCOUNT:
-=========================================================================================================================================
+
 		EMAIL		: admin@staybnb.local 
 		PASSWORD	: 	StaybnbAdmin12345
