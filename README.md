@@ -89,9 +89,8 @@ USER ROLES:
 		-> Monitor application activity through activity logs.
 		-> Manage platform users and administrative operations.
 
-=====================================================================================================================
+
 HOW TO RUN THE PROJECT
-=====================================================================================================================
 Before running the project, make sure the following software is installed:
 	1. Microsoft Visual Studio 2022.
 	2. A compatible .NET SDK matching the project's target framework.
